@@ -1,0 +1,294 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14324a"><link rel="manifest" href="manifest.webmanifest"><title>Rheum Clinical Scores v4.2</title><style>
+:root{--bg:#f4f7f9;--card:#fff;--ink:#17212b;--muted:#647383;--pri:#14324a;--line:#d9e1e7;--ok:#176b45;--warn:#8a5b00}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:var(--ink)}header{background:var(--pri);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}header b{font-size:1.08rem}main{max-width:900px;margin:auto;padding:14px}.card{background:var(--card);border-radius:14px;padding:15px;margin:10px 0;box-shadow:0 2px 12px #0000000d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}label{display:flex;gap:7px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfcfd}input,select,button,textarea{font:inherit}input[type=number],select{padding:8px;border:1px solid #bdc8d1;border-radius:8px;background:white;max-width:150px}input[type=checkbox]{width:20px;height:20px}button{padding:10px 14px;border:0;border-radius:9px;background:var(--pri);color:#fff;font-weight:650}.result{font-size:1.18rem;font-weight:750;margin-top:12px;padding:12px;border-radius:10px;background:#eef4f7}.muted{color:var(--muted);font-size:.88rem}.small{font-size:.82rem}.section{font-weight:750;margin:16px 0 7px}.badge{display:inline-block;border-radius:999px;background:#e9f0f4;padding:3px 8px;font-size:.78rem;margin-left:5px}.warn{background:#fff6de;color:#6f4b00;padding:10px;border-radius:9px}.ok{color:var(--ok)}h2{font-size:1.25rem;margin:.25rem 0 1rem}details{border-top:1px solid var(--line);padding-top:8px;margin-top:12px}summary{cursor:pointer;font-weight:650}.search{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px}.checklist label{justify-content:flex-start}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.score-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fbfcfd}.score-item select{max-width:170px}.domain-box{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:#fcfdfe}.domain-box summary{font-weight:750}.mini{font-size:.78rem;color:var(--muted)}@media(max-width:560px){.two{grid-template-columns:1fr}header{position:static}select#score,select#disease{width:100%;max-width:none}.score-item{grid-template-columns:1fr}.score-item select{max-width:none;width:100%}}
+
+.helpbtn{display:inline-flex;align-items:center;justify-content:center;width:1.35rem;height:1.35rem;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:800;font-size:.78rem;cursor:pointer;margin-left:.3rem}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-top:12px}
+.result-card{border-radius:14px;padding:12px;border:1px solid var(--line);background:#fff}
+.result-card .score{font-size:1.45rem;font-weight:850;margin-top:3px}
+.act-remission{background:#e8f5e9;border-color:#a5d6a7}
+.act-low{background:#e3f2fd;border-color:#90caf9}
+.act-moderate{background:#fff3e0;border-color:#ffcc80}
+.act-high{background:#ffebee;border-color:#ef9a9a}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.toolbar button{width:auto;padding:9px 13px}
+dialog.defdialog{max-width:520px;width:calc(100% - 32px);border:none;border-radius:16px;padding:0;box-shadow:0 16px 50px #0003}
+dialog.defdialog::backdrop{background:#0006}
+.definner{padding:18px}
+.definner h3{margin-top:0}
+.defclose{float:right;width:auto;padding:6px 10px}
+.saved-note{font-size:.8rem;color:var(--muted)}
+.ra-unified .grid{margin-bottom:4px}
+    </style></head><body><header><b>Rheum Clinical Scores</b><span class='badge'>v4.2</span><div class="small">臨床用オフラインPWA v4.2</div></header><main>
+<div class="card"><input id="q" class="search" placeholder="スコア名・疾患で検索"><div class="row"><select id="disease"></select><select id="score"></select></div><div class="muted">入力値は端末内でのみ計算され、外部送信しません。臨床判断は原典・最新ガイドラインと併用してください。</div></div><div id="box"></div>
+</main><script>
+const scores=[['RA','ra_core','DAS28-ESR / DAS28-CRP / SDAI / CDAI'],
+['SLE','sledai','SLEDAI-2K'],
+['SLE','bilag','BILAG-2004'],
+['SLE','lldas','LLDAS'],
+['SLE','doris','DORIS remission 2021'],
+['SLE','sdi','SLICC/ACR Damage Index (SDI)'],
+['AAV','bvas','BVAS v3'],
+['AAV','vdi','Vasculitis Damage Index (VDI)'],
+['AAV','ffs','Five-Factor Score 2009'],
+['GCA','gcaps','Southend GCAPS'],
+['PMR','pmras','PMR-AS'],
+['Takayasu','itas','ITAS2010 / ITAS-A'],
+['Behçet','bdcaf','BDCAF'],
+['Sjögren','essdai','ESSDAI'],
+['Sjögren','esspri','ESSPRI'],
+['SSc','mrss','mRSS'],
+['SSc','eustar','mEUSTAR Activity Index 2023'],
+['ILD','gap','GAP / ILD-GAP'],
+['IIM','mmt8','MMT-8'],
+['IIM/DM','cdasi','CDASI'],
+['APS','agapss','aGAPSS'],
+['HLH/MAS','hscore','HScore'],
+['IgG4-RD','igg4ri','IgG4-RD Responder Index'],
+['RP','rpdai','RPDAI'],
+['axSpA','asdas','ASDAS-CRP / ESR'],
+['axSpA','basdai','BASDAI'],
+['PsA','dapsa','DAPSA'],
+['PsA','mda','MDA'],
+['PsA','pest','PEST'],
+['Gout','janssens','Janssens gout score'],
+['Fibromyalgia','wpi','WPI / SSS (2016)']];
+const sel=document.getElementById('score'),dis=document.getElementById('disease'),box=document.getElementById('box'),q=document.getElementById('q');
+const diseaseOrder=[...new Set(scores.map(x=>x[0]))];
+function fillDiseases(){dis.innerHTML='<option value="">すべての疾患</option>';diseaseOrder.forEach(g=>{let o=document.createElement('option');o.value=g;o.textContent=g;dis.appendChild(o)})}
+function fill(filter=''){const f=filter.toLowerCase(),dg=dis.value,current=sel.value;sel.innerHTML='';scores.filter(x=>(!dg||x[0]===dg)&&(x.join(' ')).toLowerCase().includes(f)).forEach(([g,v,n])=>{let o=document.createElement('option');o.value=v;o.textContent=n;sel.appendChild(o)});if([...sel.options].some(o=>o.value===current))sel.value=current;if(sel.options.length)render();else box.innerHTML='<div class="card muted">該当するスコアがありません。</div>'}
+q.oninput=()=>fill(q.value);dis.onchange=()=>fill(q.value);sel.onchange=render;
+const num=(id)=>parseFloat(document.getElementById(id)?.value)||0, ck=(id)=>!!document.getElementById(id)?.checked, val=(id)=>document.getElementById(id)?.value, fmt=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'—';
+const nf=(id,l,min=0,max=100,step=.1,v=0)=>`<label>${l}<input id="${id}" type="number" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
+const cf=(id,l)=>`<label><input id="${id}" type="checkbox">${l}</label>`;
+const sf=(id,l,opts)=>`<label>${l}<select id="${id}">${opts.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label>`;
+const btn=(label="計算")=>`<button type="button" onclick="window.calcScore()">${label}</button><div id="r" class="result">—</div>`;
+const card=(title,html,note='')=>`<div class="card"><h2>${title}</h2>${html}${note?`<details><summary>注意・実装範囲</summary><div class="muted">${note}</div></details>`:''}</div>`;
+const stateSel=(id,p,n)=>`<select id="${id}"><option value="0">なし</option>${p!==null?`<option value="${p}" data-kind="p">持続 (+${p})</option>`:''}<option value="${n}" data-kind="n">新規/悪化 (+${n})</option></select>`;
+
+const HELP={
+'tjc28':'圧痛関節数（TJC28）：肩2、肘2、手関節2、MCP10、PIP10、膝2の計28関節のうち圧痛を認める関節数。',
+'sjc28':'腫脹関節数（SJC28）：同じ28関節のうち滑膜腫脹を認める関節数。',
+'pga':'患者全般評価（PtGA）：患者本人が現在の関節炎全体の状態を0–10 cm VAS/NRSで評価。0=最良、10=最悪。',
+'ega':'医師全般評価（PhGA/EGA）：医師が現在のRA疾患活動性を0–10 cm VAS/NRSで評価。0=活動性なし、10=最大。',
+'crp':'CRP：SDAIでは mg/dL を使用。DAS28-CRPの計算では内部で mg/L に換算します。',
+'esr':'赤沈（ESR）：Westergren法の1時間値（mm/h）。DAS28-ESRで使用。',
+};
+const help=(key,label)=>`${label}<button type="button" class="helpbtn" onclick="showDef('${key}')">?</button>`;
+function ensureDialog(){
+ if(document.getElementById('defdialog')) return;
+ document.body.insertAdjacentHTML('beforeend',`<dialog id="defdialog" class="defdialog"><div class="definner"><button class="defclose" onclick="document.getElementById('defdialog').close()">閉じる</button><h3 id="deftitle">定義</h3><div id="deftext"></div></div></dialog>`);
+}
+function showDef(key){ensureDialog();document.getElementById('deftitle').textContent='項目の定義';document.getElementById('deftext').textContent=HELP[key]||'定義情報は準備中です。';document.getElementById('defdialog').showModal();}
+function saveInputs(){
+ const data={};
+ document.querySelectorAll('#box input,#box select').forEach(e=>{
+   if(!e.id)return;
+   data[e.id]=e.type==='checkbox'?e.checked:e.value;
+ });
+ localStorage.setItem('rheum:last:'+sel.value,JSON.stringify(data));
+ const n=document.getElementById('saved-note'); if(n)n.textContent='保存しました';
+}
+function restoreInputs(){
+ let raw=localStorage.getItem('rheum:last:'+sel.value); if(!raw)return;
+ try{
+  const data=JSON.parse(raw);
+  Object.entries(data).forEach(([id,v])=>{const e=document.getElementById(id);if(!e)return;if(e.type==='checkbox')e.checked=!!v;else e.value=v;});
+  const n=document.getElementById('saved-note'); if(n)n.textContent='前回値を復元しました';
+ }catch(e){}
+}
+function resetInputs(){
+ document.querySelectorAll('#box input').forEach(e=>{if(e.type==='checkbox')e.checked=false;else e.value='';});
+ document.querySelectorAll('#box select').forEach(e=>e.selectedIndex=0);
+ const r=document.getElementById('r');if(r)r.innerHTML='—';
+ localStorage.removeItem('rheum:last:'+sel.value);
+ const n=document.getElementById('saved-note'); if(n)n.textContent='入力と保存値を消去しました';
+}
+function toolbar(){return `<div class="toolbar"><button type="button" onclick="saveInputs()">前回値として保存</button><button type="button" class="secondary" onclick="resetInputs()">リセット</button><span id="saved-note" class="saved-note"></span></div>`}
+function actClass(kind,val){
+ if(kind==='das'){
+   if(val<2.6)return ['寛解','act-remission'];
+   if(val<=3.2)return ['低疾患活動性','act-low'];
+   if(val<=5.1)return ['中等度疾患活動性','act-moderate'];
+   return ['高疾患活動性','act-high'];
+ }
+ if(kind==='sdai'){
+   if(val<=3.3)return ['寛解','act-remission'];
+   if(val<=11)return ['低疾患活動性','act-low'];
+   if(val<=26)return ['中等度疾患活動性','act-moderate'];
+   return ['高疾患活動性','act-high'];
+ }
+ if(kind==='cdai'){
+   if(val<=2.8)return ['寛解','act-remission'];
+   if(val<=10)return ['低疾患活動性','act-low'];
+   if(val<=22)return ['中等度疾患活動性','act-moderate'];
+   return ['高疾患活動性','act-high'];
+ }
+ return ['',''];
+}
+function resultCard(name,val,kind,digits=2){
+ const [label,cls]=actClass(kind,val);
+ return `<div class="result-card ${cls}"><b>${name}</b><div class="score">${Number.isFinite(val)?val.toFixed(digits):'—'}</div><div>${label}</div></div>`;
+}
+const weightedCheck=(id,label,w=1)=>`<label><input id="${id}" type="checkbox" data-w="${w}">${label}${w!==1?`（${w>0?'+':''}${w}）`:''}</label>`;
+function domainDetails(title,rows){return `<details class="domain-box" open><summary>${title}</summary>${rows.join('')}</details>`;}
+
+function genericSum(title,items,maxNote=''){return card(title,`<div class="grid checklist">${items.map((x,i)=>cf('g'+i,x[0]+'（+'+x[1]+'）')).join('')}</div>${btn()}`,maxNote)}
+
+const BVAS_DOMAINS=[
+['全身症状',3,2,[['筋痛',1,1],['関節痛/関節炎',1,1],['発熱 ≥38℃',2,2],['体重減少 ≥2 kg',2,2]]],
+['皮膚',6,3,[['梗塞',1,2],['紫斑',1,2],['潰瘍',1,4],['壊疽',2,6],['その他の皮膚血管炎',1,2]]],
+['粘膜・眼',6,3,[['口腔潰瘍/肉芽腫',1,2],['外陰部潰瘍',1,1],['眼窩/涙腺炎症',2,4],['著明な眼球突出',2,4],['強膜炎/上強膜炎',1,2],['結膜炎/眼瞼炎/角膜炎',1,1],['霧視',2,3],['急激な視力消失',null,6],['ぶどう膜炎',2,6],['網膜病変',2,6]]],
+['耳鼻咽喉',6,3,[['血性鼻汁/痂皮/潰瘍/肉芽腫',2,5],['副鼻腔病変',1,2],['声門下狭窄',3,6],['伝音性難聴',1,3],['感音性難聴',2,6]]],
+['胸部',6,3,[['喘鳴',1,2],['結節/空洞',null,3],['胸水/胸膜炎',2,4],['肺浸潤影',2,4],['気管支内病変',4,4],['大量喀血/肺胞出血',4,6],['呼吸不全',4,6]]],
+['心血管',6,3,[['脈拍消失',1,4],['弁膜症',2,4],['心膜炎',1,3],['虚血性胸痛',2,4],['心筋症',3,6],['うっ血性心不全',3,6]]],
+['腹部',9,4,[['腹膜炎',3,9],['血性下痢',3,9],['虚血性腹痛',2,6]]],
+['腎',12,6,[['高血圧',1,4],['蛋白尿 >1+',2,4],['血尿 ≥10 RBC/hpf',3,6],['Cr 125–249 µmol/L（初回のみ）',null,4],['Cr 250–499 µmol/L（初回のみ）',null,6],['Cr ≥500 µmol/L（初回のみ）',null,8],['Cr >30%上昇 または CCr >25%低下',null,6]]],
+['神経',9,6,[['頭痛',1,1],['髄膜炎',1,3],['器質性意識混乱',1,3],['痙攣',3,9],['脳血管障害',3,9],['脊髄病変',3,9],['脳神経麻痺',3,6],['感覚性末梢神経障害',3,6],['多発単神経炎',3,9]]]
+];
+const VDI_DOMAINS=[
+['筋骨格',['明らかな筋萎縮/筋力低下','変形/骨びらん性関節炎','骨粗鬆症/椎体圧潰','無腐性骨壊死','骨髄炎']],
+['皮膚・粘膜',['脱毛','皮膚潰瘍','口腔潰瘍']],
+['耳鼻咽喉',['難聴','鼻閉/慢性鼻汁/痂皮','鞍鼻/鼻中隔穿孔','慢性副鼻腔炎/骨破壊','声門下狭窄（未手術）','声門下狭窄（手術後）']],
+['肺',['肺高血圧','肺線維症/空洞','胸膜線維化','肺梗塞','慢性喘息','慢性呼吸不全','呼吸機能異常']],
+['心血管',['狭心症/CABG','心筋梗塞','2回目の心筋梗塞','心筋症','弁膜症','心膜炎 ≥3か月/心膜切除','高血圧']],
+['腎',['GFR <50%','蛋白尿 ≥0.5 g/日','末期腎不全']],
+['消化管',['腸管梗塞/切除','腸間膜虚血/膵炎','慢性腹膜炎','食道狭窄/上部消化管手術']],
+['末梢血管',['1肢の脈拍消失','同一肢の2回目の脈拍消失','2肢以上の脈拍消失','大血管狭窄','跛行 >3か月','合併症を伴う静脈血栓症','軽度組織欠損','大きな組織欠損','2回目の大きな組織欠損']],
+['眼',['白内障','網膜変化','視神経萎縮','視力低下/複視','片眼失明','対側眼失明','眼窩壁破壊']],
+['神経精神',['認知障害','主要精神障害','痙攣','脳血管障害','2回目の脳血管障害','脳神経障害','末梢神経障害','横断性脊髄炎']],
+['その他',['性腺機能不全','骨髄不全','糖尿病','薬剤性膀胱炎','悪性腫瘍','その他']]
+];
+const SDI_DOMAINS=[
+['眼',[['白内障',1],['網膜変化/視神経萎縮',1]]],
+['神経精神',[['認知障害/主要精神病',1],['6か月治療を要する痙攣',1],['脳血管障害 1回',1],['脳血管障害 >1回',2],['脳神経/末梢神経障害',1],['横断性脊髄炎',1]]],
+['腎',[['GFR <50%',1],['蛋白尿 ≥3.5 g/24h',1],['末期腎不全',3]]],
+['肺',[['肺高血圧',1],['肺線維症',1],['shrinking lung',1],['胸膜線維化',1],['肺梗塞',1]]],
+['心血管',[['狭心症/CABG',1],['心筋梗塞 1回',1],['心筋梗塞 >1回',2],['心筋症',1],['弁膜症',1],['心膜炎 ≥6か月/心膜切除',1]]],
+['末梢血管',[['跛行 ≥6か月',1],['軽度組織欠損',1],['重大な組織欠損 1部位',1],['重大な組織欠損 >1部位',2],['静脈血栓',1]]],
+['消化管',[['腸管/脾/肝/胆嚢梗塞・切除 1部位',1],['同 >1部位',2],['腸間膜循環不全',1],['慢性腹膜炎',1],['狭窄/上部消化管手術',1]]],
+['筋骨格',[['筋萎縮/筋力低下',1],['変形/骨びらん性関節炎',1],['骨折/椎体圧潰を伴う骨粗鬆症',1],['無腐性骨壊死 1部位',1],['無腐性骨壊死 >1部位',2],['骨髄炎',1]]],
+['皮膚',[['瘢痕性慢性脱毛',1],['広範な瘢痕/脂肪織炎',1],['皮膚潰瘍 >6か月',1]]],
+['その他',[['早発性性腺機能不全',1],['糖尿病',1],['悪性腫瘍 1部位',1],['悪性腫瘍 >1部位',2]]]
+];
+const RPDAI_ITEMS=[
+['全身','発熱 >38℃',2],['リウマチ','関節炎',1],['軟骨炎','胸骨柄胸骨軟骨炎',3],['軟骨炎','胸鎖軟骨炎',4],['軟骨炎','肋軟骨炎',4],['軟骨炎','耳介軟骨炎',9],['軟骨炎','鼻軟骨炎',9],['眼','上強膜炎',5],['眼','強膜炎',9],['眼','ぶどう膜炎',9],['眼','角膜潰瘍',11],['眼','網膜血管炎',14],['検査','CRP >20 mg/L',3],['耳鼻咽喉','感音性難聴',8],['耳鼻咽喉','前庭機能障害',12],['皮膚','紫斑',3],['腎','血尿',4],['腎','蛋白尿',6],['腎','腎不全',17],['心血管','心膜炎',9],['心血管','中～大血管病変',16],['心血管','心筋炎',17],['心血管','急性大動脈弁/僧帽弁閉鎖不全',18],['神経','運動/感覚運動ニューロパチー',12],['神経','脳炎',22],['呼吸','呼吸器軟骨炎（急性呼吸不全なし）',14],['呼吸','呼吸器軟骨炎（急性呼吸不全あり）',24]
+];
+const CDASI_SITES=['頭皮','顔面','耳','前頸部/V領域','後頸部/肩','胸部','腹部','背部/臀部','上腕','前腕','手（Gottron除く）','大腿','下腿','足','その他の代表部位'];
+
+function render(){const s=sel.value;let h='';
+if(s==='ra_core'){
+ h=card('RA 疾患活動性 — 4指標同時算出',`
+ <div class="ra-unified">
+ <div class="warn">同じ入力から DAS28-ESR、DAS28-CRP、SDAI、CDAI を同時に計算します。CRPは mg/dL で入力してください。</div>
+ ${toolbar()}
+ <div class="grid">
+   ${nf('ra_tjc',help('tjc28','TJC28'),0,28,1)}
+   ${nf('ra_sjc',help('sjc28','SJC28'),0,28,1)}
+   ${nf('ra_ptga',help('pga','患者全般評価 PtGA (0–10)'),0,10,0.1)}
+   ${nf('ra_phga',help('ega','医師全般評価 PhGA (0–10)'),0,10,0.1)}
+   ${nf('ra_crp',help('crp','CRP (mg/dL)'),0,50,0.01)}
+   ${nf('ra_esr',help('esr','ESR (mm/h)'),1,150,1)}
+ </div>
+ <button type="button" id="ra-calc-btn" onclick="window.calcScore()">4指標を計算</button><div id="r" class="result">—</div>
+ </div>`,
+ 'DAS28-ESR/CRP、SDAI、CDAIはそれぞれ異なる寛解・活動性カットオフを使用します。');
+ box.innerHTML=h; setTimeout(restoreInputs,0); return;
+}
+
+if(s==='cdai')h=card('CDAI',`<div class="grid">${nf('t','TJC28',0,28,1)}${nf('sw','SJC28',0,28,1)}${nf('p','PtGA 0–10',0,10,.1)}${nf('g','PhGA 0–10',0,10,.1)}</div>${btn()}`);
+else if(s==='sdai')h=card('SDAI',`<div class="grid">${nf('t','TJC28',0,28,1)}${nf('sw','SJC28',0,28,1)}${nf('p','PtGA 0–10',0,10,.1)}${nf('g','PhGA 0–10',0,10,.1)}${nf('crp','CRP mg/dL',0,50,.01)}</div>${btn()}`);
+else if(s==='das28')h=card('DAS28',`<div class="grid">${sf('type','式',[['esr','DAS28-ESR'],['crp','DAS28-CRP']])}${nf('t','TJC28',0,28,1)}${nf('sw','SJC28',0,28,1)}${nf('lab','ESR mm/h または CRP mg/L',.1,300,.1,1)}${nf('gh','GH 0–100 mm',0,100,1)}</div>${btn()}`,'CRP式を選ぶ場合、CRPは mg/L。');
+else if(s==='sledai'){const items=[['痙攣',8],['精神病',8],['器質性脳症候群',8],['視覚障害',8],['脳神経障害',8],['ループス頭痛',8],['脳血管障害',8],['血管炎',8],['関節炎',4],['筋炎',4],['尿円柱',4],['血尿',4],['蛋白尿',4],['膿尿',4],['皮疹',2],['脱毛',2],['粘膜潰瘍',2],['胸膜炎',2],['心膜炎',2],['低補体',2],['抗dsDNA上昇',2],['発熱',1],['血小板減少',1],['白血球減少',1]];h=genericSum('SLEDAI-2K',items,'各項目はSLEDAI-2Kの定義・観察期間を満たす場合のみ選択。');}
+else if(s==='bilag'){const dom=['全身','皮膚粘膜','神経精神','筋骨格','心肺','消化管','眼','腎','血液'];h=card('BILAG-2004',`<div class="grid">${dom.map((d,i)=>sf('b'+i,d,[['0','E/D (0)'],['1','C (1)'],['8','B (8)'],['12','A (12)']])).join('')}</div>${btn()}`,'BILAG-2004の臓器別A–E判定そのものは原票・マニュアルで行い、このPWAでは確定した各臓器gradeを数値化（A=12, B=8, C=1, D/E=0）します。');}
+else if(s==='lldas')h=card('LLDAS',`<div class="grid">${nf('sl','SLEDAI-2K',0,105,1)}${nf('pga','PGA 0–3',0,3,.1)}${nf('pred','PSL換算 mg/day',0,100,.5)}</div><div class="checklist">${cf('major','主要臓器活動性あり（腎/CNS/心肺/血管炎/発熱等）')}${cf('new','前回評価以降の新規疾患活動性あり')}${cf('unstable','免疫抑制薬/生物学的製剤が標準維持量を超える・不安定')}</div>${btn()}`,'LLDASはSLEDAI-2K≤4、主要臓器活動性なし、新規活動性なし、PGA≤1、PSL≤7.5 mg/day、許容される維持治療が条件。');
+else if(s==='doris')h=card('DORIS remission 2021',`<div class="grid">${nf('csl','Clinical SLEDAI',0,100,1)}${nf('pga','PGA 0–3',0,3,.1)}${nf('pred','PSL換算 mg/day',0,100,.5)}</div>${cf('stable','抗マラリア薬/免疫抑制薬/生物学的製剤は安定用量')}${btn()}`);
+else if(s==='sdi'){let i=0;h=card('SLICC/ACR Damage Index (SDI)',`<div class="warn">SLE診断後に生じた不可逆的damage。特記がなければ6か月以上持続。</div>${SDI_DOMAINS.map(([d,it])=>domainDetails(d,it.map(([l,w])=>weightedCheck('sdi'+(i++),l,w)))).join('')}${btn()}`,'複数回/複数部位は上位項目のみ選択し、二重加算を避けてください。');}
+else if(s==='bvas'){let i=0;h=card('BVAS v3',`<div class="warn">活動性血管炎のみ。新規/悪化＝4週以内、持続＝3か月未満で4週以前から持続。3か月以上はVDI。</div>${BVAS_DOMAINS.map(([d,mn,mp,it])=>domainDetails(`${d} <span class="mini">上限 新規/悪化 ${mn}・持続 ${mp}</span>`,it.map(([l,p,n])=>`<div class="score-item"><span>${l}</span>${stateSel('bvas'+(i++),p,n)}</div>`))).join('')}${btn()}`,'各臓器の上限点を自動適用します。');}
+else if(s==='vdi'){let i=0;h=card('Vasculitis Damage Index (VDI)',`<div class="warn">血管炎発症後に出現/悪化し、原則3か月以上持続する不可逆的damage。</div>${VDI_DOMAINS.map(([d,it])=>domainDetails(d,it.map(l=>weightedCheck('vdi'+(i++),l,1)))).join('')}${btn()}`,'各項目1点。');}
+else if(s==='ffs')h=genericSum('Five-Factor Score 2009',[['65歳超',1],['心不全',1],['消化管病変',1],['腎機能障害（Cr >150 µmol/L ≈1.7 mg/dL）',1],['耳鼻咽喉病変なし',1]],'主にPAN、GPA/MPA、EGPAなどの予後層別化に用いられる2009改訂版。');
+else if(s==='gcaps'){h=card('Southend GCAPS',`<div class="grid">${sf('ga','年齢',[['0','≤49 (0)'],['1','50–60 (+1)'],['2','61–65 (+2)'],['3','≥66 (+3)']])}${sf('gs','性別',[['1','男性 (+1)'],['2','女性 (+2)']])}${sf('gd','発症から',[['0','>24週 (0)'],['1','12–24週 (+1)'],['2','6–12週 (+2)'],['3','<6週 (+3)']])}${sf('gcrp','CRP',[['0','0–5 mg/L (0)'],['1','6–10 (+1)'],['2','11–25 (+2)'],['3','≥25 (+3)']])}${sf('gcon','全身症状',[['0','なし'],['1','1項目 (+1)'],['3','複数 (+3)']])}${sf('gisch','虚血症状',[['0','なし'],['3','あり (+3)']])}${sf('gvis','視覚所見',[['0','なし'],['3','あり (+3)']])}${sf('gta','側頭動脈',[['0','正常'],['1','圧痛 (+1)'],['2','肥厚 (+2)'],['3','脈拍消失 (+3)']])}${sf('gexa','頭蓋外動脈',[['0','正常'],['1','肥厚 (+1)'],['2','血管雑音 (+2)'],['3','脈拍消失 (+3)']])}${sf('gcn','脳神経麻痺',[['0','なし'],['3','あり (+3)']])}</div><div class="grid checklist">${weightedCheck('ghd','新規頭痛',1)}${weightedCheck('gpmr','PMR様症状',2)}${weightedCheck('galt','より妥当な代替診断あり',-3)}</div>${btn()}`,'低 <9、中間 9–12、高 >12。');}
+else if(s==='pmras')h=card('PMR-AS',`<div class="grid">${nf('crp','CRP mg/dL',0,50,.01)}${nf('vas','患者疼痛VAS 0–10',0,10,.1)}${nf('phy','医師VAS 0–10',0,10,.1)}${nf('ems','朝のこわばり 分',0,1440,1)}${nf('eul','上肢挙上 0–3',0,3,1)}</div>${btn()}`);
+else if(s==='itas')h=card('ITAS2010 / ITAS-A',`<div class="grid">${nf('itas','ITAS2010 total',0,51,1)}${nf('esr','ESR mm/h',0,200,1)}${nf('crp','CRP mg/L',0,300,.1)}</div>${btn()}`,'ITAS2010個別項目は原票で評価し、ここではITAS-A（炎症反応加点）も併記します。');
+else if(s==='bdcaf')h=card('BDCAF',`<p class="muted">過去4週の12活動性コンポーネント。</p><div class="grid checklist">${['頭痛','口腔潰瘍','外陰部潰瘍','皮膚病変','関節痛','関節炎','悪心/嘔吐/腹痛','血性下痢','眼病変','神経病変','大血管病変','その他主要臓器病変'].map((x,i)=>cf('g'+i,x)).join('')}</div>${btn()}`,'各コンポーネント0/1、合計0–12として実装。臓器病変の定義はBDCAF原票に従ってください。');
+else if(s==='essdai'){const ds=[['Constitutional',[0,3,6]],['Lymphadenopathy/lymphoma',[0,4,8,12]],['Glandular',[0,2,4]],['Articular',[0,2,4,6]],['Cutaneous',[0,3,6,9]],['Pulmonary',[0,5,10,15]],['Renal',[0,5,10,15]],['Muscular',[0,6,12,18]],['PNS',[0,5,10,15]],['CNS',[0,10,15]],['Haematological',[0,2,4,6]],['Biological',[0,1,2]]];h=card('ESSDAI',`<div class="grid">${ds.map((d,i)=>sf('e'+i,d[0],d[1].map((v,j)=>[v, j===0 ? 'No (0)' : ((j===1?'Low ':'Moderate/High ')+'('+v+')')]))).join('')}</div>${btn()}`,'各domainの活動性レベルはESSDAI user guideに基づいて判定してください。固定damageは0。');}
+else if(s==='esspri')h=card('ESSPRI',`<div class="grid">${nf('dry','乾燥 0–10',0,10,.1)}${nf('fat','倦怠感 0–10',0,10,.1)}${nf('pain','疼痛 0–10',0,10,.1)}</div>${btn()}`);
+else if(s==='mrss'){const sites=['顔','前胸部','腹部','右上腕','左上腕','右前腕','左前腕','右手背','左手背','右手指','左手指','右大腿','左大腿','右下腿','左下腿','右足背','左足背'];h=card('Modified Rodnan Skin Score (mRSS)',`<div class="grid">${sites.map((x,i)=>nf('m'+i,x+' 0–3',0,3,1)).join('')}</div>${btn()}`);}
+else if(s==='eustar')h=card('Modified EUSTAR Activity Index 2023',`<div class="warn"><b>電子化未収載</b><br>mEUSTAR-AI 2023はEUSTARが電子的adaptation・翻訳・再配布に事前許可を要求しています。このPWAでは無断実装していません。</div><p class="muted">公式EUSTAR Activity Indexの許諾取得後に実装可能です。</p>`);
+else if(s==='gap')h=card('GAP / ILD-GAP',`<div class="grid">${sf('ild','モデル',[['gap','GAP (IPF)'],['ildgap','ILD-GAP (CTD-ILD等)']])}${sf('sex','性別',[['0','女性'],['1','男性']])}${nf('age','年齢',18,110,1,60)}${nf('fvc','FVC %pred',0,150,.1,80)}${sf('dlco','DLCO',[['0','>55%'],['1','36–55%'],['2','≤35%'],['3','測定不能']])}</div>${btn()}`,'ILD-GAP選択時はCTD-ILD/idiopathic NSIP/chronic HPとして−2点補正。');
+else if(s==='mmt8'){const mus=['頸部屈筋','三角筋','上腕二頭筋','手関節伸筋','大殿筋','中殿筋','大腿四頭筋','足関節背屈筋'];h=card('MMT-8',`<div class="grid">${mus.map((x,i)=>nf('mm'+i,x+' 0–10',0,10,1,10)).join('')}</div>${btn()}`,'片側/両側評価法は施設・IMACS運用に合わせて統一してください。この実装は8筋群×0–10、最大80。');}
+else if(s==='cdasi'){h=card('CDASI',`${CDASI_SITES.map((d,i)=>`<details class="domain-box"><summary>${d}</summary><div class="grid">${sf('ce'+i,'紅斑',[['0','0'],['1','1'],['2','2'],['3','3']])}${sf('cs'+i,'鱗屑',[['0','0'],['1','1'],['2','2']])}${sf('cu'+i,'びらん/潰瘍',[['0','0'],['1','1']])}${sf('cp'+i,'Poikiloderma',[['0','0'],['1','1']])}${sf('cc'+i,'Calcinosis',[['0','0'],['1','1']])}</div></details>`).join('')}<details class="domain-box" open><summary>Gottron・爪囲・脱毛</summary><div class="grid">${nf('cge','Gottron紅斑 合計',0,6,1)}${nf('cgu','Gottron潰瘍 合計',0,6,1)}${nf('cgd','Gottron damage',0,2,1)}${nf('cperi','爪囲変化',0,2,1)}${nf('calo','脱毛',0,1,1)}</div></details>${btn()}`,'Activity 0–100、Damage 0–32。各部位は最重症所見を入力。');}
+else if(s==='agapss')h=genericSum('aGAPSS',[['高血圧',1],['脂質異常症',3],['抗カルジオリピン抗体陽性',5],['抗β2GPI抗体陽性',4],['ループスアンチコアグラント陽性',4]],'aGAPSS（adjusted GAPSS）として実装。');
+else if(s==='hscore')h=card('HScore',`<div class="grid">${sf('imm','既知の免疫抑制',[['0','なし'],['18','あり (+18)']])}${nf('temp','最高体温 °C',35,42,.1,38)}${sf('org','臓器腫大',[['0','なし'],['23','肝または脾 (+23)'],['38','肝＋脾 (+38)']])}${nf('hb','Hb g/dL',0,20,.1,12)}${nf('wbc','WBC ×10⁹/L',0,30,.1,6)}${nf('plt','Plt ×10⁹/L',0,1000,1,200)}${nf('fer','Ferritin ng/mL',0,100000,1,500)}${nf('tg','TG mmol/L',0,20,.1,1)}${nf('fib','Fibrinogen g/L',0,10,.1,3)}${nf('ast','AST U/L',0,5000,1,20)}${sf('hp','骨髄血球貪食',[['0','なし'],['35','あり (+35)']])}</div>${btn()}`,'HScore原著の9変数を実装。血球減少lineage: Hb≤9.2 g/dL, WBC≤5×10⁹/L, Plt≤110×10⁹/L。');
+else if(s==='igg4ri')h=card('IgG4-RD Responder Index',`<p class="muted">各臓器について原票で確定したactivity scoreを入力し合算。</p><div class="grid">${['唾液腺','涙腺','眼窩/眼','リンパ節','甲状腺','肺','大動脈/大血管','腎','膵','胆道','肝','後腹膜','腸間膜','その他','血清IgG4'].map((d,i)=>nf('i'+i,d,0,4,1)).join('')}</div>${btn()}`,'IgG4-RD RIの臓器別0–4評価は原票の変化・緊急治療・damage規則に従ってください。');
+else if(s==='rpdai'){let i=0,groups=[...new Set(RPDAI_ITEMS.map(x=>x[0]))];h=card('RPDAI',`<div class="warn">RPに起因し過去28日間に存在した活動性所見のみ。</div>${groups.map(g=>domainDetails(g,RPDAI_ITEMS.filter(x=>x[0]===g).map(x=>weightedCheck('rp'+(i++),x[1],x[2])))).join('')}${btn()}`,'27項目、最大265点。呼吸器軟骨炎2項目はどちらか一方。');}
+else if(s==='asdas')h=card('ASDAS',`<div class="grid">${sf('type','式',[['crp','ASDAS-CRP（推奨）'],['esr','ASDAS-ESR']])}${nf('bp','背部痛 0–10',0,10,.1)}${nf('dur','朝のこわばり持続 0–10',0,10,.1)}${nf('pga','患者全般 0–10',0,10,.1)}${nf('pp','末梢痛/腫脹 0–10',0,10,.1)}${nf('lab','CRP mg/L または ESR mm/h',.1,300,.1,1)}</div>${btn()}`);
+else if(s==='basdai')h=card('BASDAI',`<div class="grid">${['疲労','頸部/背部/腰部痛','末梢関節痛/腫脹','付着部圧痛','朝のこわばり強度','朝のこわばり持続'].map((x,i)=>nf('ba'+i,x+' 0–10',0,10,.1)).join('')}</div>${btn()}`);
+else if(s==='dapsa')h=card('DAPSA',`<div class="grid">${nf('t','TJC68',0,68,1)}${nf('sw','SJC66',0,66,1)}${nf('pain','疼痛VAS 0–10',0,10,.1)}${nf('pga','PtGA 0–10',0,10,.1)}${nf('crp','CRP mg/dL',0,50,.01)}</div>${btn()}`);
+else if(s==='mda')h=card('PsA Minimal Disease Activity',`<div class="grid">${nf('t','TJC',0,78,1)}${nf('sw','SJC',0,76,1)}${nf('pasi','PASI',0,72,.1)}${nf('bsa','BSA %',0,100,.1)}${nf('pain','Pain VAS 0–100',0,100,1)}${nf('pga','PtGA VAS 0–100',0,100,1)}${nf('haq','HAQ-DI',0,3,.01)}${nf('ent','Tender entheseal points',0,20,1)}</div>${btn()}`);
+else if(s==='pest')h=card('PEST',`<div class="grid checklist">${['関節が腫れたことがある','医師から関節炎と言われた','爪にpittingがある','踵の痛みがある','原因なく指趾全体が腫れて痛んだことがある'].map((x,i)=>cf('g'+i,x)).join('')}</div>${btn()}`,'3点以上でPsA精査を考慮する運用が一般的。');
+else if(s==='janssens')h=card('Janssens diagnostic rule for acute gout',`<div class="grid">${sf('male','男性',[['0','いいえ'],['2','はい (+2)']])}${sf('prev','既往の関節炎発作',[['0','なし'],['2','あり (+2)']])}${sf('onset','1日以内に発症',[['0','いいえ'],['0.5','はい (+0.5)']])}${sf('red','関節発赤',[['0','なし'],['1','あり (+1)']])}${sf('mtp','第1MTP病変',[['0','なし'],['2.5','あり (+2.5)']])}${sf('htn','高血圧/CVD',[['0','なし'],['1.5','あり (+1.5)']])}${nf('ua','血清尿酸 mg/dL',0,20,.1,5)}</div>${btn()}`,'尿酸 >5.88 mg/dL（>0.35 mmol/L）で+3.5。≤4低確率、4.5–7.5中間、≥8高確率。');
+else if(s==='wpi'){const areas=['左肩','右肩','左上腕','右上腕','左前腕','右前腕','左股/臀部','右股/臀部','左大腿','右大腿','左下腿','右下腿','左顎','右顎','胸部','腹部','上背部','腰部','頸部'];h=card('WPI / SSS — 2016 fibromyalgia criteria',`<div class="section">過去1週の疼痛部位</div><div class="grid checklist">${areas.map((x,i)=>cf('w'+i,x)).join('')}</div><div class="section">SSS</div><div class="grid">${nf('fat','疲労 0–3',0,3,1)}${nf('wake','起床時すっきりしない 0–3',0,3,1)}${nf('cog','認知症状 0–3',0,3,1)}${sf('som','頭痛/下腹部痛・痙攣/抑うつ（過去6か月）',[['0','0個'],['1','1個'],['2','2個'],['3','3個']])}${sf('months','症状が同程度で3か月以上',[['0','いいえ'],['1','はい']])}</div>${btn()}`);}
+box.innerHTML=h; setTimeout(restoreInputs,0);}
+function setR(t){const e=document.getElementById('r');if(e)e.innerHTML=t}
+window.calcScore=function(){const s=sel.value;let x=0,t='';
+if(s==='ra_core'){
+ const ids=['ra_tjc','ra_sjc','ra_ptga','ra_phga','ra_crp','ra_esr'];
+ const missing=ids.some(id=>!document.getElementById(id)||document.getElementById(id).value==='');
+ if(missing){setR('<div class="warn">6項目すべてを入力してください。</div>');return;}
+ const tj=parseFloat(document.getElementById('ra_tjc').value);
+ const sj=parseFloat(document.getElementById('ra_sjc').value);
+ const pt=parseFloat(document.getElementById('ra_ptga').value);
+ const ph=parseFloat(document.getElementById('ra_phga').value);
+ const crpdl=parseFloat(document.getElementById('ra_crp').value);
+ const esr=parseFloat(document.getElementById('ra_esr').value);
+ if(![tj,sj,pt,ph,crpdl,esr].every(Number.isFinite)){setR('<div class="warn">入力値を確認してください。</div>');return;}
+ if(esr<=0){setR('<div class="warn">ESRは1 mm/h以上を入力してください。</div>');return;}
+ const crpl=crpdl*10;
+ const de=0.56*Math.sqrt(tj)+0.28*Math.sqrt(sj)+0.70*Math.log(esr)+0.014*(pt*10);
+ const dc=0.56*Math.sqrt(tj)+0.28*Math.sqrt(sj)+0.36*Math.log(crpl+1)+0.014*(pt*10)+0.96;
+ const sd=tj+sj+pt+ph+crpdl;
+ const cd=tj+sj+pt+ph;
+ setR(`<div class="result-grid">${resultCard('DAS28-ESR',de,'das')}${resultCard('DAS28-CRP',dc,'das')}${resultCard('SDAI',sd,'sdai',1)}${resultCard('CDAI',cd,'cdai',1)}</div>`);
+ saveInputs();
+ return;
+}
+if(s==='cdai'){x=num('t')+num('sw')+num('p')+num('g');t=`CDAI = ${fmt(x,1)}<br><span class="muted">寛解 ≤2.8 / 低 ≤10 / 中 ≤22 / 高 >22</span>`}
+else if(s==='sdai'){x=num('t')+num('sw')+num('p')+num('g')+num('crp');t=`SDAI = ${fmt(x,2)}<br><span class="muted">寛解 ≤3.3 / 低 ≤11 / 中 ≤26 / 高 >26</span>`}
+else if(s==='das28'){x=val('type')==='esr'?(.56*Math.sqrt(num('t'))+.28*Math.sqrt(num('sw'))+.70*Math.log(Math.max(num('lab'),.1))+.014*num('gh')):(.56*Math.sqrt(num('t'))+.28*Math.sqrt(num('sw'))+.36*Math.log(num('lab')+1)+.014*num('gh')+.96);t=`${val('type')==='esr'?'DAS28-ESR':'DAS28-CRP'} = ${fmt(x)}`}
+else if(s==='sledai'){[8,8,8,8,8,8,8,8,4,4,4,4,4,4,2,2,2,2,2,2,2,1,1,1].forEach((w,i)=>{if(ck('g'+i))x+=w});t=`SLEDAI-2K = ${x}`}
+else if(s==='bilag'){for(let i=0;i<9;i++)x+=+val('b'+i);t=`BILAG-2004 numerical score = ${x}`}
+else if(s==='lldas'){let ok=num('sl')<=4&&!ck('major')&&!ck('new')&&num('pga')<=1&&num('pred')<=7.5&&!ck('unstable');t=`LLDAS: <span class="${ok?'ok':''}">${ok?'達成':'未達成'}</span>`}
+else if(s==='doris'){let ok=num('csl')===0&&num('pga')<.5&&num('pred')<=5&&ck('stable');t=`DORIS remission: <span class="${ok?'ok':''}">${ok?'達成':'未達成'}</span>`}
+else if(s==='sdi'){let i=0;h=card('SLICC/ACR Damage Index (SDI)',`<div class="warn">SLE診断後に生じた不可逆的damage。特記がなければ6か月以上持続。</div>${SDI_DOMAINS.map(([d,it])=>domainDetails(d,it.map(([l,w])=>weightedCheck('sdi'+(i++),l,w)))).join('')}${btn()}`,'複数回/複数部位は上位項目のみ選択し、二重加算を避けてください。');}
+else if(s==='bvas'){let i=0,nw=0,ps=0;BVAS_DOMAINS.forEach(([d,mn,mp,it])=>{let a=0,b=0;it.forEach(()=>{let e=document.getElementById('bvas'+(i++));if(!e)return;let v=+e.value,k=e.options[e.selectedIndex]?.dataset.kind;if(k==='p')b+=v;else if(k==='n')a+=v});nw+=Math.min(a,mn);ps+=Math.min(b,mp)});t=`BVAS v3 = ${nw+ps}<br><span class="muted">新規/悪化 ${nw} + 持続 ${ps}</span>`;}
+else if(s==='vdi'){let z=0;document.querySelectorAll('[id^="vdi"]').forEach(e=>{if(e.checked)z++});t=`VDI = ${z}`;}
+else if(s==='ffs'){for(let i=0;i<5;i++)if(ck('g'+i))x++;t=`FFS 2009 = ${x}`}
+else if(s==='gcaps'){h=card('Southend GCAPS',`<div class="grid">${sf('ga','年齢',[['0','≤49 (0)'],['1','50–60 (+1)'],['2','61–65 (+2)'],['3','≥66 (+3)']])}${sf('gs','性別',[['1','男性 (+1)'],['2','女性 (+2)']])}${sf('gd','発症から',[['0','>24週 (0)'],['1','12–24週 (+1)'],['2','6–12週 (+2)'],['3','<6週 (+3)']])}${sf('gcrp','CRP',[['0','0–5 mg/L (0)'],['1','6–10 (+1)'],['2','11–25 (+2)'],['3','≥25 (+3)']])}${sf('gcon','全身症状',[['0','なし'],['1','1項目 (+1)'],['3','複数 (+3)']])}${sf('gisch','虚血症状',[['0','なし'],['3','あり (+3)']])}${sf('gvis','視覚所見',[['0','なし'],['3','あり (+3)']])}${sf('gta','側頭動脈',[['0','正常'],['1','圧痛 (+1)'],['2','肥厚 (+2)'],['3','脈拍消失 (+3)']])}${sf('gexa','頭蓋外動脈',[['0','正常'],['1','肥厚 (+1)'],['2','血管雑音 (+2)'],['3','脈拍消失 (+3)']])}${sf('gcn','脳神経麻痺',[['0','なし'],['3','あり (+3)']])}</div><div class="grid checklist">${weightedCheck('ghd','新規頭痛',1)}${weightedCheck('gpmr','PMR様症状',2)}${weightedCheck('galt','より妥当な代替診断あり',-3)}</div>${btn()}`,'低 <9、中間 9–12、高 >12。');}
+else if(s==='pmras'){x=num('crp')+num('vas')+num('phy')+.1*num('ems')+num('eul');t=`PMR-AS = ${fmt(x,1)} — ${x<=1.5?'寛解':x<7?'低活動性':x<=17?'中活動性':'高活動性'}`}
+else if(s==='itas'){let base=num('itas'),esr=num('esr'),crp=num('crp');let esrPts=esr<20?0:esr<40?1:esr<60?2:3;let crpPts=crp<5?0:crp<10?1:crp<20?2:3;t=`ITAS2010 = ${base}<br>ITAS-A(ESR) = ${base+esrPts} / ITAS-A(CRP) = ${base+crpPts}`}
+else if(s==='bdcaf'){for(let i=0;i<12;i++)if(ck('g'+i))x++;t=`BDCAF = ${x} / 12`}
+else if(s==='essdai'){for(let i=0;i<12;i++)x+=+val('e'+i);t=`ESSDAI = ${x} — ${x<5?'低':x<14?'中等度':'高'}活動性`}
+else if(s==='esspri'){x=(num('dry')+num('fat')+num('pain'))/3;t=`ESSPRI = ${fmt(x,2)}`}
+else if(s==='mrss'){for(let i=0;i<17;i++)x+=num('m'+i);t=`mRSS = ${x} / 51`}
+else if(s==='gap'){let pts=+val('sex');let a=num('age');pts+=a<=60?0:a<=65?1:2;let f=num('fvc');pts+=f>75?0:f>=50?1:2;pts+=+val('dlco');if(val('ild')==='ildgap')pts-=2;let stage=pts<=3?'I':pts<=5?'II':'III';t=`${val('ild')==='gap'?'GAP':'ILD-GAP'} = ${pts}（Stage ${stage}）`}
+else if(s==='mmt8'){for(let i=0;i<8;i++)x+=num('mm'+i);t=`MMT-8 = ${x} / 80`}
+else if(s==='cdasi'){h=card('CDASI',`${CDASI_SITES.map((d,i)=>`<details class="domain-box"><summary>${d}</summary><div class="grid">${sf('ce'+i,'紅斑',[['0','0'],['1','1'],['2','2'],['3','3']])}${sf('cs'+i,'鱗屑',[['0','0'],['1','1'],['2','2']])}${sf('cu'+i,'びらん/潰瘍',[['0','0'],['1','1']])}${sf('cp'+i,'Poikiloderma',[['0','0'],['1','1']])}${sf('cc'+i,'Calcinosis',[['0','0'],['1','1']])}</div></details>`).join('')}<details class="domain-box" open><summary>Gottron・爪囲・脱毛</summary><div class="grid">${nf('cge','Gottron紅斑 合計',0,6,1)}${nf('cgu','Gottron潰瘍 合計',0,6,1)}${nf('cgd','Gottron damage',0,2,1)}${nf('cperi','爪囲変化',0,2,1)}${nf('calo','脱毛',0,1,1)}</div></details>${btn()}`,'Activity 0–100、Damage 0–32。各部位は最重症所見を入力。');}
+else if(s==='agapss'){[1,3,5,4,4].forEach((w,i)=>{if(ck('g'+i))x+=w});t=`aGAPSS = ${x}`}
+else if(s==='hscore'){x=+val('imm');let temp=num('temp');x+=temp<38.4?0:temp<=39.4?33:49;x+=+val('org');let c=0;if(num('hb')<=9.2)c++;if(num('wbc')<=5)c++;if(num('plt')<=110)c++;x+=c<=1?0:c===2?24:34;let fer=num('fer');x+=fer<2000?0:fer<=6000?35:50;let tg=num('tg');x+=tg<1.5?0:tg<=4?44:64;x+=num('fib')<=2.5?30:0;x+=num('ast')>=30?19:0;x+=+val('hp');t=`HScore = ${x}`}
+else if(s==='igg4ri'){for(let i=0;i<15;i++)x+=num('i'+i);t=`IgG4-RD RI subtotal sum = ${x}`}
+else if(s==='rpdai'){let i=0,groups=[...new Set(RPDAI_ITEMS.map(x=>x[0]))];h=card('RPDAI',`<div class="warn">RPに起因し過去28日間に存在した活動性所見のみ。</div>${groups.map(g=>domainDetails(g,RPDAI_ITEMS.filter(x=>x[0]===g).map(x=>weightedCheck('rp'+(i++),x[1],x[2])))).join('')}${btn()}`,'27項目、最大265点。呼吸器軟骨炎2項目はどちらか一方。');}
+else if(s==='asdas'){let bp=num('bp'),du=num('dur'),pg=num('pga'),pp=num('pp'),lab=num('lab');x=val('type')==='crp'?.12*bp+.06*du+.11*pg+.07*pp+.58*Math.log(lab+1):.08*bp+.07*du+.11*pg+.09*pp+.29*Math.sqrt(lab);t=`${val('type')==='crp'?'ASDAS-CRP':'ASDAS-ESR'} = ${fmt(x)} — ${x<1.3?'inactive':x<2.1?'low':x<=3.5?'high':'very high'}`}
+else if(s==='basdai'){x=(num('ba0')+num('ba1')+num('ba2')+num('ba3')+(num('ba4')+num('ba5'))/2)/5;t=`BASDAI = ${fmt(x,2)}`}
+else if(s==='dapsa'){x=num('t')+num('sw')+num('pain')+num('pga')+num('crp');t=`DAPSA = ${fmt(x,2)} — ${x<=4?'寛解':x<=14?'低':x<=28?'中':'高'}活動性`}
+else if(s==='mda'){let met=0;met+=num('t')<=1;met+=num('sw')<=1;met+=(num('pasi')<=1||num('bsa')<=3);met+=num('pain')<=15;met+=num('pga')<=20;met+=num('haq')<=.5;met+=num('ent')<=1;t=`MDA criteria = ${met}/7 — ${met>=5?'<span class="ok">MDA達成</span>':'未達成'}`}
+else if(s==='pest'){for(let i=0;i<5;i++)if(ck('g'+i))x++;t=`PEST = ${x}/5 — ${x>=3?'PsA精査を考慮':'低スコア'}`}
+else if(s==='janssens'){x=+val('male')+ +val('prev')+ +val('onset')+ +val('red')+ +val('mtp')+ +val('htn')+(num('ua')>5.88?3.5:0);t=`Janssens gout score = ${x} — ${x<=4?'低確率':x<8?'中間確率':'高確率'}`}
+else if(s==='wpi'){let w=0;for(let i=0;i<19;i++)if(ck('w'+i))w++;let ss=num('fat')+num('wake')+num('cog')+ +val('som');let regs=[ck('w0')||ck('w2')||ck('w4'),ck('w1')||ck('w3')||ck('w5'),ck('w6')||ck('w8')||ck('w10'),ck('w7')||ck('w9')||ck('w11'),ck('w16')||ck('w17')||ck('w18')].filter(Boolean).length;let ok=((w>=7&&ss>=5)||(w>=4&&w<=6&&ss>=9))&&regs>=4&&val('months')==='1';t=`WPI = ${w}/19 / SSS = ${ss}/12 / generalized regions = ${regs}/5<br>${ok?'<span class="ok">2016基準を満たす</span>':'2016基準を満たさない'}`}
+setR(t)};
+fillDiseases();fill();
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js?v=4.2').then(reg=>reg.update()).catch(()=>{});
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});
+}
+</script></body></html>

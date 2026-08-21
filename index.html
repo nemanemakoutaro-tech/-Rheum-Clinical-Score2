@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14324a"><link rel="manifest" href="manifest.webmanifest"><title>Rheum Clinical Scores v5.1</title><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14324a"><link rel="manifest" href="manifest.webmanifest"><title>Rheum Clinical Scores v5.2</title><style>
 :root{--bg:#f4f7f9;--card:#fff;--ink:#17212b;--muted:#647383;--pri:#14324a;--line:#d9e1e7;--ok:#176b45;--warn:#8a5b00}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:var(--ink)}header{background:var(--pri);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}header b{font-size:1.08rem}main{max-width:900px;margin:auto;padding:14px}.card{background:var(--card);border-radius:14px;padding:15px;margin:10px 0;box-shadow:0 2px 12px #0000000d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}label{display:flex;gap:7px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfcfd}input,select,button,textarea{font:inherit}input[type=number],select{padding:8px;border:1px solid #bdc8d1;border-radius:8px;background:white;max-width:150px}input[type=checkbox]{width:20px;height:20px}button{padding:10px 14px;border:0;border-radius:9px;background:var(--pri);color:#fff;font-weight:650}.result{font-size:1.18rem;font-weight:750;margin-top:12px;padding:12px;border-radius:10px;background:#eef4f7}.muted{color:var(--muted);font-size:.88rem}.small{font-size:.82rem}.section{font-weight:750;margin:16px 0 7px}.badge{display:inline-block;border-radius:999px;background:#e9f0f4;padding:3px 8px;font-size:.78rem;margin-left:5px}.warn{background:#fff6de;color:#6f4b00;padding:10px;border-radius:9px}.ok{color:var(--ok)}h2{font-size:1.25rem;margin:.25rem 0 1rem}details{border-top:1px solid var(--line);padding-top:8px;margin-top:12px}summary{cursor:pointer;font-weight:650}.search{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px}.checklist label{justify-content:flex-start}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.score-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fbfcfd}.score-item select{max-width:170px}.domain-box{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:#fcfdfe}.domain-box summary{font-weight:750}.mini{font-size:.78rem;color:var(--muted)}@media(max-width:560px){.two{grid-template-columns:1fr}header{position:static}select#score,select#disease{width:100%;max-width:none}.score-item{grid-template-columns:1fr}.score-item select{max-width:none;width:100%}}
 
 .helpbtn{display:inline-flex;align-items:center;justify-content:center;width:1.35rem;height:1.35rem;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:800;font-size:.78rem;cursor:pointer;margin-left:.3rem}
@@ -31,7 +31,7 @@ dialog.defdialog::backdrop{background:#0006}
 .cls-pass{background:#e8f5e9;border:1px solid #a5d6a7;padding:10px;border-radius:10px}
 .cls-fail{background:#ffebee;border:1px solid #ef9a9a;padding:10px;border-radius:10px}
 .cls-domain{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fcfdfe}
-</style></head><body><header><b>Rheum Clinical Scores</b><span class='badge'>v5.1</span><div class="small">臨床用オフラインPWA v5.1</div></header><main>
+</style></head><body><header><b>Rheum Clinical Scores</b><span class='badge'>v5.2</span><div class="small">臨床用オフラインPWA v5.2</div></header><main>
 <div class="card"><input id="q" class="search" placeholder="スコア名・疾患で検索"><div class="row"><select id="disease"></select><select id="score"></select></div><div class="muted">入力値は端末内でのみ計算され、外部送信しません。臨床判断は原典・最新ガイドラインと併用してください。</div></div><div id="box"></div>
 </main><script>
 const scores=[['RA','ra_core','DAS28-ESR / DAS28-CRP / SDAI / CDAI'],
@@ -634,7 +634,22 @@ if(s==='cv2023'){
 }
 if(s==='igg4_class'){
  h=clsCard('2019 ACR/EULAR IgG4-RD分類基準',`
- <div class="grid checklist">${cf('igreq_entry','Entry：典型臓器の特徴的臨床/画像病変、または同臓器のリンパ形質細胞性炎症')}${cf('igreq_excl','32のexclusion criteriaのいずれにも該当しない')}</div>
+ <div class="grid checklist">${cf('igreq_entry','Entry：典型臓器の特徴的臨床/画像病変、または同臓器のリンパ形質細胞性炎症')}<details class="domain-box" open><summary>Step 2. Exclusion Criteria（1項目でも該当すれば分類不可）</summary>
+<div class="muted">臨床状況に応じて評価し、該当する項目にチェックしてください。</div>
+${domainDetails('Clinical',[weightedCheck('igex0','原因不明の反復性発熱 >38℃（感染を示す所見なし）',1),weightedCheck('igex1','十分量のグルココルチコイドに客観的反応なし',1)])}
+${domainDetails('Serologic',[weightedCheck('igex2','原因不明の白血球減少＋血小板減少',1),weightedCheck('igex3','末梢血好酸球 >3,000/µL',1),weightedCheck('igex4','PR3-ANCA または MPO-ANCA陽性',1),weightedCheck('igex5','抗SSA/Ro または抗SSB/La抗体陽性',1),weightedCheck('igex6','抗dsDNA、抗RNP、または抗Sm抗体陽性',1),weightedCheck('igex7','他疾患に特異的な自己抗体陽性',1),weightedCheck('igex8','クリオグロブリン血症',1)])}
+${domainDetails('Radiologic',[weightedCheck('igex9','悪性腫瘍または感染を疑う画像所見があり、十分に精査されていない',1),weightedCheck('igex10','急速な画像上の病変進行',1),weightedCheck('igex11','Erdheim–Chester病に合致する長管骨異常',1),weightedCheck('igex12','脾腫',1)])}
+${domainDetails('Pathologic',[weightedCheck('igex13','悪性腫瘍を疑う細胞浸潤があり、十分に評価されていない',1),weightedCheck('igex14','炎症性筋線維芽細胞腫瘍に合致するマーカー/病理',1),weightedCheck('igex15','著明な好中球性炎症',1),weightedCheck('igex16','壊死性血管炎',1),weightedCheck('igex17','著明な壊死',1),weightedCheck('igex18','原発性の肉芽腫性炎症',1),weightedCheck('igex19','マクロファージ/組織球性疾患を示す病理所見',1)])}
+${domainDetails('Known disease / organ-specific exclusions',[weightedCheck('igex20','多中心性Castleman病の確定診断',1),weightedCheck('igex21','膵胆道病変のみの症例におけるCrohn病',1),weightedCheck('igex22','膵胆道病変のみの症例における潰瘍性大腸炎',1),weightedCheck('igex23','甲状腺病変のみの症例における橋本病',1)])}
+</details>
+${criteriaBox('Exclusion Criteriaの重要な定義',[
+ ['発熱','反復して>38℃。基礎疾患の主要な臨床像であり、感染を示す臨床所見がない場合'],
+ ['ステロイド不応','prednisone ≥40 mg/日（約0.6 mg/kg/日）を4週間投与しても、病変・検査・画像に客観的改善なし。血清IgG4低下のみは反応としない'],
+ ['末梢血好酸球増多','>3,000/µL'],
+ ['壊死性血管炎','血管壁のfibrinoid necrosisはIgG4-RDに強く反する'],
+ ['著明な壊死','他の説明がないzonal/prominent necrosis'],
+ ['肉芽腫性炎症','類上皮組織球・多核巨細胞を伴う一次性肉芽腫形成はIgG4-RDに非典型']
+])}</div>
  <div class="grid">
  ${sf('igc_hist','Histopathology',[['0','非情報的 (0)'],['4','dense lymphocytic infiltrate (+4)'],['6','＋obliterative phlebitis (+6)'],['13','＋storiform fibrosis ± obliterative phlebitis (+13)']])}
  ${sf('igc_ihc','IgG4免疫染色',[['0','0点'],['7','7点'],['14','14点'],['16','16点']])}
@@ -815,8 +830,10 @@ if(s==='gout_class'){
 }
 if(s==='igg4_class'){
  x=+val('igc_hist')+ +val('igc_ihc')+ +val('igc_serum')+ +val('igc_gland')+ +val('igc_chest')+ +val('igc_pan')+ +val('igc_kid')+ +val('igc_ret');
- let ok=ck('igreq_entry')&&ck('igreq_excl')&&x>=20;
- setR(clsOutcome('2019 ACR/EULAR IgG4-RD',x,ok,'≥20',(!ck('igreq_entry')||!ck('igreq_excl'))?'Entry/exclusion条件未達':''));saveInputs();return;
+ const exCount=[...document.querySelectorAll('[id^="igex"]')].filter(e=>e.checked).length;
+ let ok=ck('igreq_entry')&&exCount===0&&x>=20;
+ let reason=!ck('igreq_entry')?'Entry criterion未達':exCount>0?`Exclusion Criteria ${exCount}項目に該当`:x<20?'Inclusion score <20':'';
+ setR(clsOutcome('2019 ACR/EULAR IgG4-RD',x,ok,'≥20',reason));saveInputs();return;
 }
 
 if(s==='ra_core'){
@@ -875,7 +892,7 @@ else if(s==='wpi'){let w=0;for(let i=0;i<19;i++)if(ck('w'+i))w++;let ss=num('fat
 setR(t)};
 fillDiseases();fill();
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js?v=5.1').then(reg=>reg.update()).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=5.2').then(reg=>reg.update()).catch(()=>{});
   let refreshing=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});
 }

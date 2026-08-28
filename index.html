@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14324a"><link rel="manifest" href="manifest.webmanifest"><title>Rheum Clinical Scores v5.4</title><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14324a"><link rel="manifest" href="manifest.webmanifest"><title>Rheum Clinical Scores v5.5</title><style>
 :root{--bg:#f4f7f9;--card:#fff;--ink:#17212b;--muted:#647383;--pri:#14324a;--line:#d9e1e7;--ok:#176b45;--warn:#8a5b00}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:var(--ink)}header{background:var(--pri);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}header b{font-size:1.08rem}main{max-width:900px;margin:auto;padding:14px}.card{background:var(--card);border-radius:14px;padding:15px;margin:10px 0;box-shadow:0 2px 12px #0000000d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}label{display:flex;gap:7px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfcfd}input,select,button,textarea{font:inherit}input[type=number],select{padding:8px;border:1px solid #bdc8d1;border-radius:8px;background:white;max-width:150px}input[type=checkbox]{width:20px;height:20px}button{padding:10px 14px;border:0;border-radius:9px;background:var(--pri);color:#fff;font-weight:650}.result{font-size:1.18rem;font-weight:750;margin-top:12px;padding:12px;border-radius:10px;background:#eef4f7}.muted{color:var(--muted);font-size:.88rem}.small{font-size:.82rem}.section{font-weight:750;margin:16px 0 7px}.badge{display:inline-block;border-radius:999px;background:#e9f0f4;padding:3px 8px;font-size:.78rem;margin-left:5px}.warn{background:#fff6de;color:#6f4b00;padding:10px;border-radius:9px}.ok{color:var(--ok)}h2{font-size:1.25rem;margin:.25rem 0 1rem}details{border-top:1px solid var(--line);padding-top:8px;margin-top:12px}summary{cursor:pointer;font-weight:650}.search{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px}.checklist label{justify-content:flex-start}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.score-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fbfcfd}.score-item select{max-width:170px}.domain-box{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:#fcfdfe}.domain-box summary{font-weight:750}.mini{font-size:.78rem;color:var(--muted)}@media(max-width:560px){.two{grid-template-columns:1fr}header{position:static}select#score,select#disease{width:100%;max-width:none}.score-item{grid-template-columns:1fr}.score-item select{max-width:none;width:100%}}
 
 .helpbtn{display:inline-flex;align-items:center;justify-content:center;width:1.35rem;height:1.35rem;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:800;font-size:.78rem;cursor:pointer;margin-left:.3rem}
@@ -31,7 +31,7 @@ dialog.defdialog::backdrop{background:#0006}
 .cls-pass{background:#e8f5e9;border:1px solid #a5d6a7;padding:10px;border-radius:10px}
 .cls-fail{background:#ffebee;border:1px solid #ef9a9a;padding:10px;border-radius:10px}
 .cls-domain{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fcfdfe}
-</style></head><body><header><b>Rheum Clinical Scores</b><span class='badge'>v5.4</span><div class="small">臨床用オフラインPWA v5.4</div></header><main>
+</style></head><body><header><b>Rheum Clinical Scores</b><span class='badge'>v5.5</span><div class="small">臨床用オフラインPWA v5.5</div></header><main>
 <div class="card"><input id="q" class="search" placeholder="スコア名・疾患で検索"><div class="row"><select id="disease"></select><select id="score"></select></div><div class="muted">入力値は端末内でのみ計算され、外部送信しません。臨床判断は原典・最新ガイドラインと併用してください。</div></div><div id="box"></div>
 </main><script>
 const scores=[['RA','ra_core','DAS28-ESR / DAS28-CRP / SDAI / CDAI'],
@@ -72,6 +72,7 @@ const scores=[['RA','ra_core','DAS28-ESR / DAS28-CRP / SDAI / CDAI'],
 ['AAV','gpa_class','2022 ACR/EULAR GPA分類基準'],
 ['AAV','mpa_class','2022 ACR/EULAR MPA分類基準'],
 ['Takayasu','tak_class','2022 ACR/EULAR Takayasu分類基準'],
+['Takayasu','tak_diag2026','高安動脈炎 日本診断基準2026'],
 ['Sjögren','ss_class','2016 ACR/EULAR Sjögren分類基準'],
 ['SSc','ssc_class','2013 ACR/EULAR SSc分類基準'],
 ['IIM','iim_class','2017 EULAR/ACR IIM分類基準'],
@@ -344,6 +345,126 @@ else if(s==='mpa_class'){
  ['pANCAまたはMPO-ANCA陽性',6],['pauci-immune糸球体腎炎',3],['肺線維症/ILD',3],
  ['鼻副鼻腔症状/所見',-3],['cANCAまたはPR3-ANCA陽性',-1],['好酸球 ≥1,000/µL',-4]
  ])}${btn()}`,'前提条件を満たし合計≥5点。');
+}
+
+else if(s==='tak_diag2026'){
+ h=card('高安動脈炎 日本診断基準2026',`
+ <div class="classification-note"><b>日本の診断基準（2026年改訂）です。</b> Aの症状を1項目以上、Bの画像所見を認め、Cの鑑別疾患を除外した場合にDefiniteと判定します。</div>
+ ${toolbar()}
+ <details class="domain-box" open><summary>A. 症状（1項目以上）</summary>
+ ${domainDetails('1. 全身症状',[
+  weightedCheck('tak26_a0','発熱',1),
+  weightedCheck('tak26_a1','全身倦怠感',1),
+  weightedCheck('tak26_a2','易疲労感',1),
+  weightedCheck('tak26_a3','体重減少',1),
+  weightedCheck('tak26_a4','頸部リンパ節腫脹',1),
+  weightedCheck('tak26_a5','若年者の高血圧（≥140/90 mmHg）',1)
+ ])}
+ ${domainDetails('2. 疼痛',[
+  weightedCheck('tak26_a6','頸動脈痛（特に頸動脈の圧痛）',1),
+  weightedCheck('tak26_a7','胸痛',1),
+  weightedCheck('tak26_a8','背部痛',1),
+  weightedCheck('tak26_a9','腰痛',1),
+  weightedCheck('tak26_a10','肩痛',1),
+  weightedCheck('tak26_a11','上肢痛',1),
+  weightedCheck('tak26_a12','下肢痛',1),
+  weightedCheck('tak26_a13','関節痛',1)
+ ])}
+ ${domainDetails('3. 眼症状',[
+  weightedCheck('tak26_a14','一過性または持続性の視力障害',1),
+  weightedCheck('tak26_a15','眼前暗黒感',1),
+  weightedCheck('tak26_a16','失明',1),
+  weightedCheck('tak26_a17','眼底変化（低血圧眼底/高血圧眼底）',1)
+ ])}
+ ${domainDetails('4. 頭頸部症状',[
+  weightedCheck('tak26_a18','頭痛',1),
+  weightedCheck('tak26_a19','歯痛',1),
+  weightedCheck('tak26_a20','顎跛行',1),
+  weightedCheck('tak26_a21','難聴',1),
+  weightedCheck('tak26_a22','耳鳴',1),
+  weightedCheck('tak26_a23','耳閉感',1),
+  weightedCheck('tak26_a24','めまい',1),
+  weightedCheck('tak26_a25','ふらつき',1),
+  weightedCheck('tak26_a26','失神発作',1),
+  weightedCheck('tak26_a27','片麻痺',1)
+ ])}
+ ${domainDetails('5. 上肢症状',[
+  weightedCheck('tak26_a28','上肢しびれ感',1),
+  weightedCheck('tak26_a29','上肢冷感',1),
+  weightedCheck('tak26_a30','上肢挙上困難',1),
+  weightedCheck('tak26_a31','上肢跛行',1),
+  weightedCheck('tak26_a32','橈骨動脈脈拍減弱/消失',1),
+  weightedCheck('tak26_a33','上肢収縮期血圧左右差 ≥20 mmHg',1),
+  weightedCheck('tak26_a34','脈圧亢進（AR関連）',1)
+ ])}
+ ${domainDetails('6. 下肢症状',[
+  weightedCheck('tak26_a35','下肢跛行',1),
+  weightedCheck('tak26_a36','下肢しびれ感',1),
+  weightedCheck('tak26_a37','下肢冷感',1),
+  weightedCheck('tak26_a38','下肢脱力',1),
+  weightedCheck('tak26_a39','下肢動脈拍動亢進または減弱',1),
+  weightedCheck('tak26_a40','下肢血圧低下',1),
+  weightedCheck('tak26_a41','上下肢血圧差が通常範囲から逸脱',1)
+ ])}
+ ${domainDetails('7. 胸部症状',[
+  weightedCheck('tak26_a42','息切れ',1),
+  weightedCheck('tak26_a43','動悸',1),
+  weightedCheck('tak26_a44','呼吸困難',1),
+  weightedCheck('tak26_a45','血痰',1),
+  weightedCheck('tak26_a46','胸部圧迫感',1),
+  weightedCheck('tak26_a47','狭心症状',1),
+  weightedCheck('tak26_a48','不整脈',1),
+  weightedCheck('tak26_a49','心雑音',1)
+ ])}
+ ${domainDetails('8. 腹部症状',[
+  weightedCheck('tak26_a50','腹痛（腹部アンギーナ）',1),
+  weightedCheck('tak26_a51','潰瘍性大腸炎の合併',1)
+ ])}
+ ${domainDetails('9. 血管雑音',[
+  weightedCheck('tak26_a52','頸部血管雑音',1),
+  weightedCheck('tak26_a53','胸部血管雑音',1),
+  weightedCheck('tak26_a54','背部血管雑音',1),
+  weightedCheck('tak26_a55','腹部血管雑音',1),
+  weightedCheck('tak26_a56','腋窩/上腕部血管雑音',1),
+  weightedCheck('tak26_a57','腸骨/大腿部血管雑音',1)
+ ])}
+ ${domainDetails('10. 皮膚症状',[
+  weightedCheck('tak26_a58','結節性紅斑',1)
+ ])}
+ <div class="muted">Aの症状は、他に明らかな原因がない場合に限ります。</div>
+ </details>
+
+ <details class="domain-box" open><summary>B. 画像検査所見</summary>
+ <div class="grid checklist">
+  ${cf('tak26_b_thick','肥厚性病変あり')}
+  ${cf('tak26_b_sten','狭窄性病変（閉塞を含む）あり')}
+  ${cf('tak26_b_dil','拡張性病変（瘤を含む）あり')}
+ </div>
+ ${criteriaBox('Bを満たす画像所見',[
+  ['対象血管','大動脈、その主要分枝、肺動脈のいずれかまたは複数'],
+  ['多発性','2つ以上の動脈または部位、あるいは大動脈の2区域以上'],
+  ['肥厚性病変','超音波のマカロニサイン、造影CT/MRIの全周性壁造影、FDG-PET/CTの全周性集積など'],
+  ['狭窄性/拡張性病変','胸部X線、CTA、MRA、心エコー、血管造影などで確認']
+ ])}
+ <div class="section">罹患部位</div>
+ <div class="grid checklist">
+  ${['上行大動脈','大動脈弓','胸部下行大動脈','腹部大動脈','腕頭動脈','右鎖骨下動脈','左鎖骨下動脈','右総頸動脈','左総頸動脈','腹腔動脈','上腸間膜動脈','下腸間膜動脈','右腎動脈','左腎動脈','右総腸骨動脈','左総腸骨動脈','右冠動脈','左冠動脈','肺動脈'].map((x,i)=>cf('tak26_site'+i,x)).join('')}
+ </div>
+ </details>
+
+ <details class="domain-box" open><summary>C. 鑑別診断（除外が必要）</summary>
+ <div class="muted">該当する、または十分に除外できていない疾患にチェックしてください。</div>
+ <div class="grid checklist">
+  ${['動脈硬化症','先天性血管異常','炎症性腹部大動脈瘤','感染性動脈瘤','梅毒性中膜炎','巨細胞性動脈炎','血管型Behçet病','IgG4関連大動脈周囲炎','Cogan症候群','薬剤性大動脈炎（特にG-CSF誘発性）'].map((x,i)=>weightedCheck('tak26_ex'+i,x,1)).join('')}
+ </div>
+ </details>
+
+ ${criteriaBox('参考所見（診断必須ではない）',[
+  ['血液・生化学','赤沈亢進、CRP高値、白血球増加、貧血'],
+  ['遺伝学的検査','HLA-B*52 または HLA-B*67保有']
+ ])}
+ ${btn('2026日本診断基準を判定')}`,
+ 'Definite：Aのうち1項目以上＋Bのいずれかを認め、Cを除外したもの。');
 }
 else if(s==='tak_class'){
  h=clsCard('2022 ACR/EULAR Takayasu分類基準',`
@@ -739,6 +860,22 @@ if(s==='gca_class'){x=sumCheckedPrefix('gcc_');let ok=ck('gccreq_age')&&x>=6;set
 if(s==='egpa_class'){x=sumCheckedPrefix('egc_');let ok=ck('egcreq_entry')&&x>=6;setR(clsOutcome('2022 ACR/EULAR EGPA',x,ok,'≥6',!ck('egcreq_entry')?'適用前提未達':''));saveInputs();return;}
 if(s==='gpa_class'){x=sumCheckedPrefix('gpc_');let ok=ck('gpcreq_entry')&&x>=5;setR(clsOutcome('2022 ACR/EULAR GPA',x,ok,'≥5',!ck('gpcreq_entry')?'適用前提未達':''));saveInputs();return;}
 if(s==='mpa_class'){x=sumCheckedPrefix('mpc_');let ok=ck('mpcreq_entry')&&x>=5;setR(clsOutcome('2022 ACR/EULAR MPA',x,ok,'≥5',!ck('mpcreq_entry')?'適用前提未達':''));saveInputs();return;}
+
+if(s==='tak_diag2026'){
+ const aCount=[...document.querySelectorAll('[id^="tak26_a"]')].filter(e=>e.checked).length;
+ const siteCount=[...document.querySelectorAll('[id^="tak26_site"]')].filter(e=>e.checked).length;
+ const lesion=ck('tak26_b_thick')||ck('tak26_b_sten')||ck('tak26_b_dil');
+ const exCount=[...document.querySelectorAll('[id^="tak26_ex"]')].filter(e=>e.checked).length;
+ const hasA=aCount>=1;
+ const hasB=lesion && siteCount>=1;
+ const ok=hasA&&hasB&&exCount===0;
+ let detail=[];
+ if(!hasA)detail.push('A：症状なし');
+ if(!hasB)detail.push('B：画像所見未達');
+ if(exCount>0)detail.push(`C：鑑別疾患 ${exCount}項目が未除外`);
+ setR(`<div class="${ok?'cls-pass':'cls-fail'}"><b>高安動脈炎 日本診断基準2026</b><br><span style="font-size:1.2rem">${ok?'Definite':'Definite基準を満たさない'}</span><br><span class="muted">A症状 ${aCount}項目 / 画像罹患部位 ${siteCount} / 未除外鑑別 ${exCount}</span>${detail.length?`<br><span class="muted">${detail.join('・')}</span>`:''}</div>`);
+ saveInputs();return;
+}
 if(s==='tak_class'){x=sumCheckedPrefix('tkc_')+ +val('tkc_terr');let ok=ck('tkreq_age')&&ck('tkreq_img')&&x>=5;setR(clsOutcome('2022 ACR/EULAR Takayasu',x,ok,'≥5',(!ck('tkreq_age')||!ck('tkreq_img'))?'absolute requirement未達':''));saveInputs();return;}
 if(s==='ss_class'){x=sumCheckedPrefix('ssc_');let ok=ck('ssreq_inc')&&ck('ssreq_exc')&&x>=4;setR(clsOutcome('2016 ACR/EULAR Sjögren',x,ok,'≥4',(!ck('ssreq_inc')||!ck('ssreq_exc'))?'Inclusion/除外条件未達':''));saveInputs();return;}
 if(s==='ssc_class'){x=(ck('screq_prox')?9:(+val('scc_skin')+ +val('scc_tip')+sumCheckedPrefix('scc_')));let ok=ck('screq_excl')&&x>=9;setR(clsOutcome('2013 ACR/EULAR SSc',x,ok,'≥9',!ck('screq_excl')?'適用条件未達':''));saveInputs();return;}
@@ -849,7 +986,7 @@ setR(t)};
 window.safeCalcScore=function(){try{window.calcScore();}catch(err){console.error(err);setR('<div class="warn"><b>計算処理でエラーが発生しました。</b><br><span class="muted">'+String(err?.message||err)+'</span></div>');}};
 fillDiseases();fill();
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js?v=5.4').then(reg=>reg.update()).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=5.5').then(reg=>reg.update()).catch(()=>{});
   let refreshing=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});
 }

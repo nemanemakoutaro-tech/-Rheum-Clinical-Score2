@@ -1,1 +1,15 @@
-{"name":"Rheum Clinical Scores","short_name":"RheumScores","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#f4f7f9","theme_color":"#14324a","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "id": "./",
+  "name": "Rheum Clinical Scores v6.0 + AOSD",
+  "short_name": "Rheum Scores",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#14324a",
+  "background_color": "#f4f7f9",
+  "icons": [
+    {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

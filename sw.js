@@ -1,12 +1,45 @@
-const C='rheum-scores-v5.5';
-const ASSETS=['./manifest.webmanifest','./icon.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
-  const req=e.request;
-  if(req.mode==='navigate'||req.destination==='document'){
-    e.respondWith(fetch(req).then(r=>{const copy=r.clone();caches.open(C).then(c=>c.put(req,copy));return r;}).catch(()=>caches.match(req).then(r=>r||caches.match('./index.html'))));
-    return;
+const cacheName = 'rheum-clinical-scores-v6.0-aosd-1';
+const indexUrl = new URL('./index.html', self.registration.scope).href;
+const assets = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png']
+  .map(path => new URL(path, self.registration.scope).href);
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(assets.map(url => new Request(url, {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => name.startsWith('rheum-clinical-scores-v6.0-aosd-') && name !== cacheName)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  const entry = url.href === self.registration.scope || url.href === indexUrl;
+  if (request.mode === 'navigate' && entry) {
+    event.respondWith((async () => {
+      const cache = await caches.open(cacheName);
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(indexUrl, response.clone());
+        return response;
+      } catch {
+        return (await cache.match(indexUrl)) || Response.error();
+      }
+    })());
+  } else if (assets.includes(url.href)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(cacheName);
+      return (await cache.match(request)) || fetch(request);
+    })());
   }
-  e.respondWith(caches.match(req).then(r=>r||fetch(req).then(net=>{const copy=net.clone();caches.open(C).then(c=>c.put(req,copy));return net;})));
 });
